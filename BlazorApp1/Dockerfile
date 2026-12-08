@@ -1,24 +1,33 @@
-﻿FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-USER $APP_UID
-WORKDIR /app
-EXPOSE 8080
-EXPOSE 8081
-
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-ARG BUILD_CONFIGURATION=Release
+﻿# Build stage
+FROM https://microsoft.com AS build
 WORKDIR /src
+
+# Kopier csproj-filer for BlazorApp1 og Core
 COPY ["BlazorApp1/BlazorApp1.csproj", "BlazorApp1/"]
 COPY ["Core/Core.csproj", "Core/"]
 RUN dotnet restore "BlazorApp1/BlazorApp1.csproj"
+
+# Kopier resten af koden og kompiler til statiske filer
 COPY . .
 WORKDIR "/src/BlazorApp1"
-RUN dotnet build "./BlazorApp1.csproj" -c $BUILD_CONFIGURATION -o /app/build
+RUN dotnet publish "BlazorApp1.csproj" -c Release -o /app/publish
 
-FROM build AS publish
-ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./BlazorApp1.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+# Runtime stage med Nginx
+FROM nginx:alpine AS final
+WORKDIR /usr/share/nginx/html
 
-FROM base AS final
-WORKDIR /app
-COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "BlazorApp1.dll"]
+# Kopier de kompilerede statiske filer fra wwwroot
+COPY --from=build /app/publish/wwwroot .
+
+# Nginx konfiguration så Blazor SPA-routing virker ved refresh (F5)
+RUN echo 'server { \
+    listen 8080; \
+    location / { \
+        root /usr/share/nginx/html; \
+        index index.html; \
+        try_files $uri $uri/ /index.html =404; \
+    } \
+}' > /etc/nginx/conf.d/default.conf
+
+EXPOSE 8080
+CMD ["nginx", "-g", "daemon off;"]

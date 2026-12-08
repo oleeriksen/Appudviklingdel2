@@ -1,24 +1,23 @@
-﻿FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-USER $APP_UID
-WORKDIR /app
-EXPOSE 8080
-EXPOSE 8081
-
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-ARG BUILD_CONFIGURATION=Release
+﻿# Build stage
+FROM https://microsoft.com AS build
 WORKDIR /src
-COPY ["../Backend/Backend.csproj", "Backend/"]
-COPY ["../Core/Core.csproj", "Core/"]
-RUN dotnet restore "../Backend/Backend.csproj"
+
+# Kopier csproj-filer for Backend og Core for at udnytte Docker layer-caching
+COPY ["Backend/Backend.csproj", "Backend/"]
+COPY ["Core/Core.csproj", "Core/"]
+RUN dotnet restore "Backend/Backend.csproj"
+
+# Kopier resten af koden og byg projektet
 COPY . .
 WORKDIR "/src/Backend"
-RUN dotnet build "./Backend.csproj" -c $BUILD_CONFIGURATION -o /app/build
+RUN dotnet publish "Backend.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
-FROM build AS publish
-ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./Backend.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
-
-FROM base AS final
+# Runtime stage
+FROM https://microsoft.com AS final
 WORKDIR /app
-COPY --from=publish /app/publish .
+COPY --from=build /app/publish .
+
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
+
 ENTRYPOINT ["dotnet", "Backend.dll"]
