@@ -1,19 +1,18 @@
 ﻿# Build stage
-FROM https://microsoft.com AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-# Kopier csproj-filer for Backend og Core for at udnytte Docker layer-caching
+# Copy project files first to preserve restore-layer caching.
 COPY ["Backend/Backend.csproj", "Backend/"]
 COPY ["Core/Core.csproj", "Core/"]
 RUN dotnet restore "Backend/Backend.csproj"
 
-# Kopier resten af koden og byg projektet
+# Copy the source and publish the application.
 COPY . .
-WORKDIR "/src/Backend"
-RUN dotnet publish "Backend.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "Backend/Backend.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 # Runtime stage
-FROM https://microsoft.com AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 COPY --from=build /app/publish .
 
