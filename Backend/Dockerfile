@@ -3,8 +3,8 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 # Copy project files first to preserve restore-layer caching.
-COPY ["Backend/Backend.csproj", "Backend/"]
-COPY ["Core/Core.csproj", "Core/"]
+COPY ["Backend.csproj", "Backend/"]
+COPY ["../Core/Core.csproj", "Core/"]
 RUN dotnet restore "Backend/Backend.csproj"
 
 # Copy the source and publish the application.
