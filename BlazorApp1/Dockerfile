@@ -1,5 +1,5 @@
 ﻿# Build stage
-FROM https://microsoft.com AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 # Kopier csproj-filer for BlazorApp1 og Core
