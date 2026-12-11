@@ -1,4 +1,5 @@
 @page "/search"
+@using BlazorApp1.Service
 @inject HttpClient Http
 
 <h3>Search Page</h3>
@@ -35,7 +36,6 @@ else
 }
 
 @code {
-    string serverUrl = "http://localhost:5029/api/word";
     string[]? viewedWords; // the words visible on the page
     string[]? searchResults;
     private string userInput = ""; // used @bind in input field to fill out the empty string
@@ -45,7 +45,7 @@ else
     protected override async Task OnInitializedAsync()
     {
         
-        searchResults = await Http.GetFromJsonAsync<string[]>($"{serverUrl}/first/100");
+        searchResults = await Http.GetFromJsonAsync<string[]>($"{Server.Url}word/first/100");
         displayCount = 10;
         UpdateView();
     }
@@ -72,7 +72,7 @@ else
     {
         
         //searchResults = await Http.GetFromJsonAsync<string[]>($"{serverUrl}/startswith/{userInput}");
-        searchResults = await Http.GetFromJsonAsync<string[]>($"{serverUrl}/startswith?searchword={userInput}");
+        searchResults = await Http.GetFromJsonAsync<string[]>($"{Server.Url}word/startswith?searchword={userInput}");
 
         displayCount = 10;
         UpdateView();
@@ -81,7 +81,7 @@ else
 
     private async Task OnContains()
     {
-        searchResults = await Http.GetFromJsonAsync<string[]>($"{serverUrl}/contains/{userInput}");
+        searchResults = await Http.GetFromJsonAsync<string[]>($"{Server.Url}word/contains/{userInput}");
         displayCount = 10;
         UpdateView();
         searchString = $"Your search resulted in {searchResults.Length} word(s) containing '{userInput}'";   
@@ -89,7 +89,7 @@ else
 
     private async Task OnDistance1()
     {
-        searchResults = await Http.GetFromJsonAsync<string[]>($"{serverUrl}/distance1/{userInput}");
+        searchResults = await Http.GetFromJsonAsync<string[]>($"{Server.Url}word/distance1/{userInput}");
         displayCount = 10;
         UpdateView();
         searchString = $"Your search resulted in {searchResults.Length} word(s) with distance 1 to '{userInput}'";   

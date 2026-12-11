@@ -7,7 +7,7 @@ using Backend.Repositories.WorkshopRepo;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddSingleton<IBikeRepository, BikeRepositoryMongoDB>();
+builder.Services.AddSingleton<IBikeRepository, BikeRepositoryInMemory>();
 builder.Services.AddSingleton<ITodoRepository, TodoRepositoryInMemory>();
 builder.Services.AddSingleton<IWorkshopRepo, WorkshopRepoMongodb>();
 builder.Services.AddSingleton<IFileRepository, PhysicalFileRepository>();

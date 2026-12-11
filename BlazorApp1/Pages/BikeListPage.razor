@@ -1,4 +1,5 @@
 ﻿@page "/bike"
+@using BlazorApp1.Service
 @using Core
 @inject NavigationManager navMan
 @inject HttpClient http
@@ -35,7 +36,7 @@ else
     
     protected override async Task OnInitializedAsync()
     {
-        bikes = await http.GetFromJsonAsync<Bike[]>("http://localhost:5029/api/bike");
+        bikes = await http.GetFromJsonAsync<Bike[]>($"{Server.Url}bike");
         
     }
     
@@ -46,9 +47,9 @@ else
 
     private async Task DeleteBike(Bike bike)
     {
-        await http.DeleteAsync($"http://localhost:5029/api/bike/delete/{bike.Id}");
+        await http.DeleteAsync($"{Server.Url}bike/delete/{bike.Id}");
         // Update UI
-        bikes = await http.GetFromJsonAsync<Bike[]>("http://localhost:5029/api/bike");
+        bikes = await http.GetFromJsonAsync<Bike[]>($"{Server.Url}bike");
     }
 
 }

@@ -1,6 +1,7 @@
 @page "/todo"
 @inject HttpClient http
 @using BlazorApp1.Components
+@using BlazorApp1.Service
 @using Core
 <h3>TodoPage</h3>
 @if (items != null)
@@ -27,7 +28,6 @@
     <button class="btn btn-primary" @onclick="OnClickAdd">Add</button>
 </div>
 @code {
-    string serverUrl = "http://localhost:5029/api/todo";
     
     List<TodoItem>? items = new();
 
@@ -39,7 +39,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        items = await http.GetFromJsonAsync<List<TodoItem>>($"{serverUrl}");
+        items = await http.GetFromJsonAsync<List<TodoItem>>($"{Server.Url}todo");
     }
 
     private void OnClickAdd()
@@ -52,18 +52,18 @@
     private async Task OnCheckItem(TodoItem item)
     {
         // update item
-        await http.PutAsJsonAsync($"{serverUrl}", item);
+        await http.PutAsJsonAsync($"{Server.Url}todo", item);
         //Update UI
-        items = await http.GetFromJsonAsync<List<TodoItem>>($"{serverUrl}");
+        items = await http.GetFromJsonAsync<List<TodoItem>>($"{Server.Url}todo");
 
     }
 
     private async Task OnClickOK()
     {
         TodoItem newItem = new TodoItem() { Text = newItemText };
-        await http.PostAsJsonAsync($"{serverUrl}", newItem);
+        await http.PostAsJsonAsync($"{Server.Url}todo", newItem);
         //Update UI
-        items = await http.GetFromJsonAsync<List<TodoItem>>($"{serverUrl}");
+        items = await http.GetFromJsonAsync<List<TodoItem>>($"{Server.Url}todo");
         newItemText = "";
         AddDialog.Close();
     }
